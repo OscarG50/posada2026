@@ -342,7 +342,7 @@ $('sa').oninput=()=>{sc.a=parseInt($('sa').value)||0};$('sb').oninput=()=>{sc.b=
 let champT=[],nt,confRaf;
 function num(n){const c=$('cnt');c.textContent=n;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
 function resetNew(){clearTimeout(nt);delete $('cnew').dataset.s;$('cnew').textContent='Nueva partida'}
-const CAMPEON={src:'campeones.mp3',inicio:0,segundos:20};
+const CAMPEON={src:'campeones.mp3',inicio:30,segundos:40};
 let song=null,songT=[];
 function songPrep(){try{song=new Audio(CAMPEON.src);song.preload='auto';song.muted=true;const p=song.play();if(p)p.then(()=>{song.pause();song.muted=false;song.currentTime=CAMPEON.inicio}).catch(()=>{song=null})}catch(e){song=null}}
 function songStop(){songT.forEach(clearTimeout);songT=[];if(song){try{song.pause()}catch(e){}}}
