@@ -1,6 +1,6 @@
 Menciona algo que no puede faltar en una posada
-Piñata | 35
-Ponche | 25
+Piñata | 30
+Ponche | 20
 Tamales | 15
 Villancicos | 10
 Buñuelos | 8
