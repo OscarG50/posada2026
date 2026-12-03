@@ -64,6 +64,21 @@ textarea{width:100%;height:46vh;background:var(--noche);color:var(--tinta);borde
 .prog i{display:block;height:100%;width:100%;background:var(--magenta)}
 .ctl+.ctl{margin-top:10px}
 .pts{width:80px;font:800 16px var(--txt);padding:10px;border-radius:10px;border:2px solid var(--turq);background:var(--noche);color:var(--tinta);text-align:center}
+.crownrow{margin:-2px 0 12px}.crownrow .b{width:100%;background:var(--cempa);font-size:17px}
+#champ{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;padding-top:calc(20px + env(safe-area-inset-top,0px));background:radial-gradient(circle at 50% 35%,#226b49,#0a2418 75%);text-align:center;overflow:auto}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.cbox{position:relative;max-width:640px;width:100%}
+.cnt{font:400 min(60vw,46vh)/1 var(--disp);color:var(--cempa);text-shadow:0 6px 0 var(--magenta)}
+.cnt.pop{animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+.cmrow{display:flex;gap:12px;justify-content:center}
+.cm{width:min(40vw,190px);height:min(40vw,190px);animation:pop .7s cubic-bezier(.2,.8,.3,1.2) both}
+.cs{font:800 clamp(15px,3.8vw,20px) var(--txt);margin:6px 0}
+#cname{font:400 clamp(38px,11vw,84px)/1.05 var(--disp);color:var(--cempa);text-shadow:0 4px 0 var(--magenta);margin:6px 0}
+.cscore{font:400 clamp(28px,7vw,46px) var(--disp)}
+.cl{opacity:.85;margin:10px 0 18px}
+.xbtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2}
+@media(prefers-reduced-motion:reduce){.cnt.pop,.cm{animation:none}}
 .home{padding:6px 0 24px}
 .home .bg{position:fixed;inset:0;z-index:-1;background:var(--hero) center/cover;filter:blur(30px) brightness(.42) saturate(1.15);transform:scale(1.2)}
 .home .wrap{width:100%;max-width:max(340px,min(1000px,calc((100svh - 215px)*1.5)));margin:0 auto}
@@ -134,6 +149,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
   <button class="tab" id="t1" role="tab">100 Mexicanos dijeron</button>
   <button class="tab" id="t2" role="tab">Un minuto para ganar</button>
 </div>
+<div class="crownrow inner"><button class="b" id="crown">Coronar campeón</button></div>
 <section id="s1" hidden>
 <div class="q" id="q"></div>
 <div class="bar"><div class="bank">Banco de la ronda <span id="mult"></span><b id="bank">0</b></div></div>
@@ -173,6 +189,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 </section>
 </main>
 <div id="big" aria-hidden="true">X</div>
+<div id="champ" hidden role="dialog" aria-modal="true" aria-label="Campeón de la posada">
+  <canvas id="conf" aria-hidden="true"></canvas>
+  <button class="b xbtn" id="cx">Cerrar</button>
+  <div class="cbox">
+    <div id="cnt" class="cnt">3</div>
+    <div id="cres" hidden>
+      <div class="cmrow"><svg class="cm" id="m1" aria-hidden="true"><use id="u1" href="#elf"/></svg><svg class="cm" id="m2" aria-hidden="true"><use id="u2" href="#reno"/></svg></div>
+      <p class="cs" id="cs"></p>
+      <h2 id="cname"></h2>
+      <div class="cscore" id="cscore"></div>
+      <p class="cl" id="closer"></p>
+      <div class="ctl"><button class="b t" id="cback">Volver al juego</button><button class="b" id="cnew">Nueva partida</button></div>
+    </div>
+  </div>
+</div>
 <dialog id="dlg">
   <p>Estos cambios son de prueba y solo se ven en este navegador; al recargar manda el archivo preguntas.txt del sitio. Una pregunta por bloque, separa los bloques con una línea vacía. Cada respuesta va como <b>respuesta | puntos</b> (máximo 8).</p>
   <textarea id="txt" spellcheck="false"></textarea>
@@ -264,7 +295,7 @@ $('bclose').onclick=()=>$('dlg').close();
 $('bsave').onclick=()=>{const t=$('txt').value;const p=parse(t);if(!p.length){alert('Agrega al menos una pregunta con respuestas.');return}
  rounds=p;try{localStorage.setItem('posada-q',t)}catch(e){}sc={a:0,b:0};$('dlg').close();go(0)};
 document.addEventListener('keydown',e=>{
- if(tab!==1||$('dlg').open||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ if(tab!==1||!$('champ').hidden||$('dlg').open||/INPUT|TEXTAREA/.test(e.target.tagName))return;
  if(e.key>='1'&&e.key<='8')flip(+e.key-1);
  else if(e.key==='x'||e.key==='X')strike();
  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')go(r+1)});
@@ -300,7 +331,7 @@ $('cprev').onclick=()=>cgo(ci-1);$('cnext').onclick=()=>cgo(ci+1);
 function award(k){const p=parseInt($('cpts').value)||0;sc[k]+=p;tone(523,.2);setTimeout(()=>tone(784,.35),180);render()}
 $('wa').onclick=()=>award('a');$('wb').onclick=()=>award('b');
 $('na').oninput=$('nb').oninput=labels;
-document.addEventListener('keydown',e=>{if(tab===2&&e.key===' '&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();iv?cpause():cstart()}});
+document.addEventListener('keydown',e=>{if(tab===2&&$('champ').hidden&&e.key===' '&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();iv?cpause():cstart()}});
 $('cedit').onclick=()=>{$('ctxt').value=chText(CH);$('dlg2').showModal()};
 $('cclose').onclick=()=>$('dlg2').close();
 $('creset2').onclick=()=>{$('ctxt').value=chText(CH0)};
@@ -308,6 +339,49 @@ $('csave').onclick=()=>{const t=$('ctxt').value,p=chParse(t);if(!p.length){alert
 showC();drawC();
 $('sa').onclick=$('sb').onclick=e=>e.stopPropagation();
 $('sa').oninput=()=>{sc.a=parseInt($('sa').value)||0};$('sb').oninput=()=>{sc.b=parseInt($('sb').value)||0};
+let champT=[],nt,confRaf;
+function num(n){const c=$('cnt');c.textContent=n;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+function resetNew(){clearTimeout(nt);delete $('cnew').dataset.s;$('cnew').textContent='Nueva partida'}
+const CAMPEON={src:'campeones.mp3',inicio:0,segundos:20};
+let song=null,songT=[];
+function songPrep(){try{song=new Audio(CAMPEON.src);song.preload='auto';song.muted=true;const p=song.play();if(p)p.then(()=>{song.pause();song.muted=false;song.currentTime=CAMPEON.inicio}).catch(()=>{song=null})}catch(e){song=null}}
+function songStop(){songT.forEach(clearTimeout);songT=[];if(song){try{song.pause()}catch(e){}}}
+function songFade(){let v=1;const fi=setInterval(()=>{v-=.1;if(!song||v<=0){clearInterval(fi);songStop();return}song.volume=Math.max(0,v)},200)}
+function songPlay(){if(!song)return;try{song.muted=false;song.volume=1;song.currentTime=CAMPEON.inicio;song.play().catch(()=>{});songT.forEach(clearTimeout);songT=[setTimeout(songFade,Math.max(0,CAMPEON.segundos-2)*1000)]}catch(e){}}
+function closeChamp(){songStop();champT.forEach(clearTimeout);champT=[];cancelAnimationFrame(confRaf);$('champ').hidden=true;resetNew()}
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=$('conf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const col=['#d4202f','#1f8a4c','#f7c948','#fff8ec'];let P=[];const t0=performance.now();
+ const mk=()=>({x:Math.random()*c.width,y:-20,w:6+Math.random()*7,h:10+Math.random()*8,vx:-1+Math.random()*2,vy:2+Math.random()*3.5,a:Math.random()*6,va:-.2+Math.random()*.4,c:col[Math.random()*4|0]});
+ for(let i=0;i<120;i++){const p=mk();p.y=-Math.random()*c.height;P.push(p)}
+ cancelAnimationFrame(confRaf);
+ (function f(t){x.clearRect(0,0,c.width,c.height);
+  if(t-t0<6000)for(let i=0;i<3;i++)P.push(mk());
+  P=P.filter(p=>p.y<c.height+30);
+  P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+  if(P.length&&!$('champ').hidden)confRaf=requestAnimationFrame(f)})(t0);
+}
+function reveal(){
+ const a=sc.a,b=sc.b,w=a>b?'a':b>a?'b':null,nm={a:$('na').value,b:$('nb').value},sy={a:'#elf',b:'#reno'};
+ $('cnt').hidden=true;$('cres').hidden=false;
+ if(w){const l=w==='a'?'b':'a';$('u1').setAttribute('href',sy[w]);$('m2').style.display='none';
+  $('cs').textContent='Campeones de la Posada Marlo 2026';$('cname').textContent=nm[w];$('cscore').textContent=sc[w]+' puntos';$('closer').textContent=nm[l]+': '+sc[l]+' puntos';
+  if(song)songPlay();else [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,i===3?.7:.18,'triangle'),i*150));confetti()}
+ else{$('u1').setAttribute('href','#elf');$('u2').setAttribute('href','#reno');$('m2').style.display='';
+  $('cs').textContent='Posada Marlo 2026';$('cname').textContent='¡Empate!';$('cscore').textContent=a+' – '+b;$('closer').textContent=nm.a+' y '+nm.b+' empatan. Hagan un reto de desempate y vuelvan a coronar.';tone(523,.25);setTimeout(()=>tone(523,.4),300)}
+}
+function crown(){
+ cpause();resetNew();champT.forEach(clearTimeout);champT=[];
+ $('champ').hidden=false;$('cres').hidden=true;$('cnt').hidden=false;$('m2').style.display='';songStop();songPrep();
+ const c=$('conf');c.getContext('2d').clearRect(0,0,c.width,c.height);num(3);tone(480,.25);
+ champT.push(setTimeout(()=>{num(2);tone(560,.25)},1000),setTimeout(()=>{num(1);tone(640,.25)},2000),setTimeout(reveal,3000));
+ $('cx').focus();
+}
+$('crown').onclick=crown;$('cx').onclick=$('cback').onclick=closeChamp;
+$('cnew').onclick=()=>{const n=$('cnew');if(!n.dataset.s){n.dataset.s=1;n.textContent='¿Seguro? Toca otra vez';nt=setTimeout(resetNew,4000);return}
+ sc={a:0,b:0};closeChamp();go(0);cgo(0);showTab(0)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('champ').hidden)closeChamp()});
 async function loadFiles(){
  try{const res=await fetch('preguntas.txt?v='+Date.now(),{cache:'no-store'});if(res.ok){const p=parse((await res.text()).replace(/^\uFEFF/,''));if(p.length){rounds=p;go(0)}}}catch(e){}
  try{const res=await fetch('retos.txt?v='+Date.now(),{cache:'no-store'});if(res.ok){const p=chParse((await res.text()).replace(/^\uFEFF/,''));if(p.length){CH=p;cgo(0)}}}catch(e){}
