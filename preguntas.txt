@@ -1,0 +1,36 @@
+Menciona algo que no puede faltar en una posada
+Piñata | 35
+Ponche | 25
+Tamales | 15
+Villancicos | 10
+Buñuelos | 8
+Colación | 7
+
+¿Qué fruta lleva el ponche?
+Tejocote | 30
+Caña | 22
+Guayaba | 18
+Ciruela pasa | 12
+Manzana | 10
+Pasas | 8
+
+Menciona algo que va en la bolsita de aguinaldo
+Cacahuates | 30
+Mandarina | 25
+Colación | 20
+Caña | 15
+Dulces | 10
+
+¿De qué es el tamal que más se pide en una posada?
+Rajas con queso | 30
+Salsa verde | 28
+Mole | 20
+Dulce | 12
+Salsa roja | 10
+
+Algo que se hace después de la posada
+Recalentado | 40
+Dormir | 25
+Lavar trastes | 15
+Crudo | 12
+Seguir bailando | 8

@@ -26,6 +26,9 @@ h1{font-family:var(--disp);font-weight:400;font-size:clamp(26px,6vw,48px);line-h
 .team input{background:transparent;border:0;color:var(--tinta);font:800 16px var(--txt);text-align:center;width:100%}
 .team b{display:block;font:400 clamp(30px,8vw,48px) var(--disp)}
 .bank{flex:1 1 120px;text-align:center;background:var(--cempa);color:var(--noche);border-radius:14px;padding:8px;font-weight:800}
+.team .sc{display:block;width:100%;font:400 clamp(30px,8vw,48px) var(--disp);border-bottom:2px dashed rgba(255,255,255,.35);-moz-appearance:textfield}
+.sc::-webkit-inner-spin-button,.sc::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.team input[readonly]{pointer-events:none}
 .bank b{display:block;font:400 clamp(30px,8vw,48px) var(--disp)}
 .board{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);gap:10px;margin:12px 0}
 .slot{perspective:700px;height:clamp(52px,11vw,74px);cursor:pointer;border:0;background:none;padding:0;color:inherit;font:inherit}
@@ -123,8 +126,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 </section>
 <div class="hero inner"><svg class="mas" aria-hidden="true"><use href="#elf"/></svg><h1>Posada Marlo 2026</h1><svg class="mas" aria-hidden="true"><use href="#reno"/></svg></div>
 <div class="bar inner" id="score">
-  <div class="team a on" id="ta"><svg class="ic" aria-hidden="true"><use href="#elf"/></svg><input id="na" value="Duendes" aria-label="Nombre equipo 1"><b id="sa">0</b></div>
-  <div class="team b" id="tb"><svg class="ic" aria-hidden="true"><use href="#reno"/></svg><input id="nb" value="Renos" aria-label="Nombre equipo 2"><b id="sb">0</b></div>
+  <div class="team a on" id="ta"><svg class="ic" aria-hidden="true"><use href="#elf"/></svg><input id="na" value="Duendes" aria-label="Equipo 1" readonly tabindex="-1"><input class="sc" id="sa" type="number" inputmode="numeric" value="0" aria-label="Puntos equipo 1"></div>
+  <div class="team b" id="tb"><svg class="ic" aria-hidden="true"><use href="#reno"/></svg><input id="nb" value="Renos" aria-label="Equipo 2" readonly tabindex="-1"><input class="sc" id="sb" type="number" inputmode="numeric" value="0" aria-label="Puntos equipo 2"></div>
 </div>
 <div class="tabs inner" role="tablist">
   <button class="tab h" id="t0" role="tab">Inicio</button>
@@ -148,7 +151,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 </section>
 <section id="s2" hidden>
 <div class="q" id="cq"></div>
-<div class="chal"><p id="cdesc"></p><p><b>Materiales:</b> <span id="cmat"></span></p><p><b>Gana:</b> <span id="cwin"></span></p></div>
+<div class="chal"><p id="cdesc"></p><p><b>Gana:</b> <span id="cwin"></span></p></div>
 <div class="clock" id="clock">1:00</div>
 <div class="prog"><i id="prog"></i></div>
 <div class="ctl">
@@ -171,7 +174,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 </main>
 <div id="big" aria-hidden="true">X</div>
 <dialog id="dlg">
-  <p>Se guarda en este navegador. Una pregunta por bloque, separa los bloques con una línea vacía. Cada respuesta va como <b>respuesta | puntos</b> (máximo 8).</p>
+  <p>Estos cambios son de prueba y solo se ven en este navegador; al recargar manda el archivo preguntas.txt del sitio. Una pregunta por bloque, separa los bloques con una línea vacía. Cada respuesta va como <b>respuesta | puntos</b> (máximo 8).</p>
   <textarea id="txt" spellcheck="false"></textarea>
   <div class="ctl" style="margin-top:10px">
     <button class="b t" id="bsave">Guardar y reiniciar</button>
@@ -180,7 +183,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
   </div>
 </dialog>
 <dialog id="dlg2">
-  <p>Se guarda en este navegador. Un reto por bloque, separados por una línea vacía. Cada bloque lleva cuatro líneas que empiezan con <b>Reto:</b>, <b>Cómo se juega:</b>, <b>Materiales:</b> y <b>Gana:</b>.</p>
+  <p>Estos cambios son de prueba y solo se ven en este navegador; al recargar manda el archivo retos.txt del sitio. Un reto por bloque, separados por una línea vacía. Cada bloque lleva tres líneas que empiezan con <b>Reto:</b>, <b>Cómo se juega:</b> y <b>Gana:</b>.</p>
   <textarea id="ctxt" spellcheck="false"></textarea>
   <div class="ctl" style="margin-top:10px">
     <button class="b t" id="csave">Guardar retos</button>
@@ -233,7 +236,7 @@ try{const s=localStorage.getItem('posada-q');if(s)rounds=parse(s)}catch(e){}
 if(!rounds.length)rounds=parse(DEFAULT);
 function parse(t){return t.trim().split(/\n\s*\n/).map(b=>{const l=b.trim().split('\n').map(x=>x.trim()).filter(Boolean);
  return{q:l[0],a:l.slice(1,9).map(x=>{const p=x.split('|');return{t:p[0].trim(),p:parseInt(p[1])||0}})}}).filter(x=>x.q&&x.a.length)}
-function mult(){return r>=rounds.length-1&&rounds.length>2?3:r>=2?2:1}
+function mult(){return 1}
 function render(){
  const R=rounds[r];$('q').textContent=R.q;$('mult').textContent=mult()>1?'(x'+mult()+')':'';
  const b=$('board');b.innerHTML='';
@@ -241,7 +244,7 @@ function render(){
   if(a){s.innerHTML='<div><span class="front">'+(i+1)+'</span><span class="back">'+esc(a.t)+'<em>'+a.p+'</em></span></div>';s.onclick=()=>flip(i)}
   b.appendChild(s)}
  $('strikes').textContent='✖ '.repeat(strikes).trim();
- $('bank').textContent=bank;$('sa').textContent=sc.a;$('sb').textContent=sc.b;
+ $('bank').textContent=bank;if(document.activeElement!==$('sa'))$('sa').value=sc.a;if(document.activeElement!==$('sb'))$('sb').value=sc.b;
  $('ta').classList.toggle('on',active==='a');$('tb').classList.toggle('on',active==='b');
 }
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
@@ -278,13 +281,13 @@ const CH0=[
 {n:'Globos en el aire',d:'Mantengan 3 globos en el aire al mismo tiempo, sin que toquen el suelo ni se queden agarrados.',m:'3 globos inflados por jugador',w:'Quien aguante más tiempo con los 3 globos.'},
 {n:'Sopla la esfera',d:'Con un popote, soplen una pelota de ping pong sobre la mesa hasta meterla en un vaso al otro lado.',m:'1 pelota de ping pong, 1 vaso y 1 popote por jugador',w:'Quien meta la pelota en el vaso primero.'}
 ];
-function chText(a){return a.map(c=>'Reto: '+c.n+'\nCómo se juega: '+c.d+'\nMateriales: '+c.m+'\nGana: '+c.w).join('\n\n')}
+function chText(a){return a.map(c=>'Reto: '+c.n+'\nCómo se juega: '+c.d+'\nGana: '+c.w).join('\n\n')}
 function chParse(t){return t.trim().split(/\n\s*\n/).map(b=>{const o={n:'',d:'',m:'',w:''};b.split('\n').forEach(l=>{const m=l.match(/^\s*(Reto|Cómo se juega|Materiales|Gana)\s*:\s*(.*)$/i);if(!m)return;const k=m[1].toLowerCase();o[k==='reto'?'n':k==='materiales'?'m':k==='gana'?'w':'d']=m[2].trim()});return o}).filter(c=>c.n)}
 let CH=CH0;try{const s=localStorage.getItem('marlo-ch');if(s){const p=chParse(s);if(p.length)CH=p}}catch(e){}
 let ci=0,left=60000,tEnd=0,iv=null,lastS=60;
 function fmt(ms){const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function drawC(){const c=$('clock');c.textContent=fmt(left);c.classList.toggle('low',left>0&&left<=10000);c.classList.toggle('done',left<=0);$('prog').style.width=(left/600)+'%'}
-function showC(){const c=CH[ci];$('cq').textContent='Reto '+(ci+1)+' de '+CH.length+': '+c.n;$('cdesc').textContent=c.d;$('cmat').textContent=c.m;$('cwin').textContent=c.w;labels()}
+function showC(){const c=CH[ci];$('cq').textContent='Reto '+(ci+1)+' de '+CH.length+': '+c.n;$('cdesc').textContent=c.d;$('cwin').textContent=c.w;labels()}
 function labels(){$('wa').textContent='Ganó '+($('na').value||'Equipo 1');$('wb').textContent='Ganó '+($('nb').value||'Equipo 2')}
 function tick(){left=Math.max(0,tEnd-Date.now());const s=Math.ceil(left/1000);if(s!==lastS){lastS=s;if(s<=5&&s>0)tone(880,.12)}
  if(left<=0){clearInterval(iv);iv=null;tone(220,1,'sawtooth')}drawC()}
@@ -303,8 +306,15 @@ $('cclose').onclick=()=>$('dlg2').close();
 $('creset2').onclick=()=>{$('ctxt').value=chText(CH0)};
 $('csave').onclick=()=>{const t=$('ctxt').value,p=chParse(t);if(!p.length){alert('Agrega al menos un reto que empiece con “Reto:”.');return}CH=p;try{localStorage.setItem('marlo-ch',t)}catch(e){}$('dlg2').close();cgo(0)};
 showC();drawC();
+$('sa').onclick=$('sb').onclick=e=>e.stopPropagation();
+$('sa').oninput=()=>{sc.a=parseInt($('sa').value)||0};$('sb').oninput=()=>{sc.b=parseInt($('sb').value)||0};
+async function loadFiles(){
+ try{const res=await fetch('preguntas.txt?v='+Date.now(),{cache:'no-store'});if(res.ok){const p=parse((await res.text()).replace(/^\uFEFF/,''));if(p.length){rounds=p;go(0)}}}catch(e){}
+ try{const res=await fetch('retos.txt?v='+Date.now(),{cache:'no-store'});if(res.ok){const p=chParse((await res.text()).replace(/^\uFEFF/,''));if(p.length){CH=p;cgo(0)}}}catch(e){}
+}
 render();
 showTab(0);
+loadFiles();
 </script>
 </body>
 </html>
